@@ -1,0 +1,35 @@
+[Unit]
+Description=CambiaYa P2P proxy (Binance/Bybit)
+Documentation=https://github.com/carlscodev/CambiaYa
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=cambiaya
+Group=cambiaya
+WorkingDirectory=/opt/cambiaya-p2p
+ExecStart=/usr/bin/env node src/server.mjs
+Environment=NODE_ENV=production
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=PORT=8080
+Environment=HOST=127.0.0.1
+Environment=CACHE_TTL_MS=30000
+Environment=RATE_LIMIT_PER_MINUTE=60
+Environment=AGGREGATOR_FALLBACK=true
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/opt/cambiaya-p2p
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6
+LockPersonality=true
+MemoryDenyWriteExecute=false
+
+[Install]
+WantedBy=multi-user.target

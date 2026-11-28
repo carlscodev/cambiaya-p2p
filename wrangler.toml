@@ -1,0 +1,7 @@
+name = "cambiaya-p2p"
+main = "src/worker.mjs"
+compatibility_date = "2026-11-27"
+workers_dev = true
+
+[vars]
+AGGREGATOR_FALLBACK = "true"

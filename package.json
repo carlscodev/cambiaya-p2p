@@ -1,0 +1,17 @@
+{
+  "name": "cambiaya-p2p-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Proxy público de tasas P2P (Binance/Bybit) para CambiaYa. Sin claves ni secretos.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "deploy:cf": "npx --yes wrangler@latest deploy",
+    "dev:cf": "npx --yes wrangler@latest dev"
+  },
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,6 @@
+# Cambia el dominio por el tuyo antes de desplegar.
+# Caddy pide el certificado TLS automáticamente.
+p2p.cambiaya.example {
+	encode zstd gzip
+	reverse_proxy proxy:8080
+}
