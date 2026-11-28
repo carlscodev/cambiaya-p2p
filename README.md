@@ -108,6 +108,31 @@ y limita por isolate; si necesitas un límite global, añade una regla de rate
 limiting en Cloudflare. `wrangler.toml` fija el nombre y la fecha de
 compatibilidad.
 
+### Render (servicio gestionado)
+
+Render no puede leer el monorepo privado sin conectar su GitHub App, así que el
+servicio se despliega desde un espejo público que solo contiene esta carpeta:
+`https://github.com/carlscodev/cambiaya-p2p`. El espejo no tiene claves; se
+regenera con:
+
+```bash
+server/p2p-proxy/deploy/sync-mirror.sh
+```
+
+El servicio de producción es un *web service* Docker en Oregón, plan free, con
+`healthCheckPath: /healthz` y las variables `AGGREGATOR_FALLBACK=true`,
+`CACHE_TTL_MS=30000`, `RATE_LIMIT_PER_MINUTE=60` y `TRUST_PROXY=true`. Publica
+en `https://cambiaya-p2p.onrender.com` y reconstruye al hacer push al espejo.
+
+El plan free duerme el servicio tras 15 minutos sin tráfico y el arranque en frío
+tarda decenas de segundos, más que el timeout de la app. El workflow
+`.github/workflows/keepalive.yml` (fuente en `deploy/keepalive.yml`) hace ping a
+`/healthz` cada 5 minutos para mantenerlo despierto. Es una mitigación: el cron
+de GitHub puede retrasarse y el plan free no garantiza disponibilidad. Si el
+proxy no responde, la app muestra `GUARDADO` con su hora, nunca una cifra
+inventada. Para disponibilidad garantizada, usa el plan pago de Render o el
+Worker de Cloudflare.
+
 ### Docker + Caddy (VPS)
 
 `docker-compose.yml` levanta el proxy y Caddy con HTTPS automático. Antes de
@@ -160,7 +185,8 @@ La URL que se inyecta al APK debe ser **estable y con HTTPS**. Un túnel de
 pruebas o un puerto de sandbox sirve para QA, pero deja de responder cuando se
 apaga la máquina y la app vuelve a caché/SIM. Para un release:
 
-1. Despliega el proxy en un host con IP fija o DNS propio.
+1. Despliega el proxy en un host con IP fija o DNS propio (o en Render con el
+   keep-alive activo).
 2. Comprueba `/healthz`, `/binance` y `/bybit` desde una red externa.
 3. Compila el release con esa URL y verifica que la app muestra `EN VIVO` y la
    nota `Proxy P2P` (o `Proxy P2P · vía usdt.com.ve`).

@@ -1,0 +1,38 @@
+name: keep-alive
+
+# El plan free de Render duerme el servicio tras 15 minutos sin tráfico y el
+# arranque en frío dura decenas de segundos, más que el timeout de la app.
+# Un ping cada 5 minutos lo mantiene despierto. Es una mitigación, no una
+# garantía: si GitHub retrasa el cron o el servicio se reinicia, la app baja a
+# GUARDADO con su hora y lo dice en pantalla.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keep-alive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Despertar el proxy
+        run: |
+          # /healthz lo consulta Render por su cuenta cada 5 s y no cuenta como
+          # actividad externa; se pide una ruta real para reiniciar el temporizador.
+          for attempt in 1 2 3; do
+            code=$(curl -s -o /dev/null -m 60 -w '%{http_code}' \
+              https://cambiaya-p2p.onrender.com/binance || true)
+            echo "intento $attempt: HTTP ${code:-sin respuesta}"
+            if [ -n "$code" ] && [ "$code" != "000" ]; then
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "El proxy no respondió; la app mostrará GUARDADO."
