@@ -17,8 +17,6 @@ rm -rf "$WORK"
 git clone --quiet --depth 1 "$REPO" "$WORK"
 find "$WORK" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 cp -R "$SOURCE"/. "$WORK"/
-mkdir -p "$WORK/.github/workflows"
-cp "$WORK/deploy/keepalive.yml" "$WORK/.github/workflows/keepalive.yml"
 
 cd "$WORK"
 git add -A

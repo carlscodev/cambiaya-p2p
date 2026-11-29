@@ -124,14 +124,16 @@ El servicio de producción es un *web service* Docker en Oregón, plan free, con
 `CACHE_TTL_MS=30000`, `RATE_LIMIT_PER_MINUTE=60` y `TRUST_PROXY=true`. Publica
 en `https://cambiaya-p2p.onrender.com` y reconstruye al hacer push al espejo.
 
-El plan free duerme el servicio tras 15 minutos sin tráfico y el arranque en frío
-tarda decenas de segundos, más que el timeout de la app. El workflow
-`.github/workflows/keepalive.yml` (fuente en `deploy/keepalive.yml`) hace ping a
-`/healthz` cada 5 minutos para mantenerlo despierto. Es una mitigación: el cron
-de GitHub puede retrasarse y el plan free no garantiza disponibilidad. Si el
-proxy no responde, la app muestra `GUARDADO` con su hora, nunca una cifra
-inventada. Para disponibilidad garantizada, usa el plan pago de Render o el
-Worker de Cloudflare.
+El plan free duerme el servicio tras 15 minutos sin tráfico, pero el *health
+check* de Render consulta `/healthz` cada 5 segundos y en la práctica lo
+mantiene despierto: el servicio acumuló 44 h 47 min de `uptime` sin
+interrupciones. No se añadió ningún ping externo. Aun así, Render puede
+reiniciar el servicio o cambiar esa política, y cada mes hay 750 horas de
+instancia free (un mes de 31 días consume 744): si se agotan o el servicio
+duerme, la primera consulta tarda unos 12 segundos medidos (Render documenta
+hasta un minuto) y la app baja a `GUARDADO` con su
+hora, nunca a una cifra inventada. Para disponibilidad garantizada, usa el plan
+pago de Render o el Worker de Cloudflare.
 
 ### Docker + Caddy (VPS)
 
